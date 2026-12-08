@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>双转轴相位比较仪</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 20px;
+    font-family: "SF Mono", Consolas, "Courier New", monospace;
+    background: #14171c; color: #d7dde6;
+    display: flex; flex-direction: column; align-items: center; gap: 16px;
+  }
+  h1 { font-size: 18px; font-weight: 600; margin: 0; letter-spacing: 2px; }
+  .panel { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
+  canvas { background: #1b1f26; border-radius: 8px; display: block; }
+  #dial { width: 360px; height: 360px; }
+  #timeline { width: 720px; height: 180px; cursor: crosshair; }
+  .readouts { display: flex; flex-direction: column; gap: 8px; min-width: 260px; }
+  .readout {
+    background: #1b1f26; border-radius: 8px; padding: 10px 14px;
+    display: flex; justify-content: space-between; gap: 16px; align-items: baseline;
+  }
+  .readout .label { color: #8b94a3; font-size: 12px; }
+  .readout .value { font-size: 20px; font-variant-numeric: tabular-nums; }
+  .readout .value.a { color: #6ea8fe; }
+  .readout .value.b { color: #f0a35e; }
+  .readout .value.diff { font-size: 26px; font-weight: 700; }
+  .readout .value.peak { color: #7ee0a3; }
+  .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  button {
+    background: #2a3038; color: #d7dde6; border: 1px solid #3a424e;
+    border-radius: 6px; padding: 6px 14px; font: inherit; cursor: pointer;
+  }
+  button:hover { background: #343c47; }
+  button.active { background: #2f5fb3; border-color: #2f5fb3; color: #fff; }
+  .hint { color: #8b94a3; font-size: 12px; }
+  .axis-tag { font-size: 12px; color: #8b94a3; }
+</style>
+</head>
+<body>
+  <h1>双转轴相位比较仪</h1>
+  <div class="panel">
+    <canvas id="dial" width="360" height="360"></canvas>
+    <div class="readouts">
+      <div class="readout"><span class="label">轴 A</span><span class="value a" id="angleA">—</span></div>
+      <div class="readout"><span class="label">轴 B</span><span class="value b" id="angleB">—</span></div>
+      <div class="readout"><span class="label">最近相位差 Δ（有方向）</span><span class="value diff" id="diff">—</span></div>
+      <div class="readout"><span class="label">区间峰标</span><span class="value peak" id="peak">—</span></div>
+      <div class="readout"><span class="label">选区</span><span class="value" id="selection">拖选时间轴</span></div>
+      <div class="controls">
+        <button id="playBtn">▶ 回放</button>
+        <span class="axis-tag">速度</span>
+        <button class="speed" data-speed="1">1×</button>
+        <button class="speed" data-speed="2">2×</button>
+        <button class="speed" data-speed="4">4×</button>
+        <button class="speed" data-speed="8">8×</button>
+      </div>
+      <div class="hint">恰差半圈时 Δ 取约定正向 +180°；峰标与回放速度无关，1× 与 8× 峰位一致。</div>
+    </div>
+  </div>
+  <canvas id="timeline" width="720" height="180"></canvas>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
