@@ -4,6 +4,7 @@
 import { nearestPhaseDiff, diffSeries } from "../src/phase.js";
 import { PeakIndex } from "../src/peak-index.js";
 import { Replayer, SPEEDS } from "../src/replay.js";
+import { compliantRuns, MIN_HOLD_MS } from "../src/rehearsal.js";
 
 const SAMPLE_RATE = 50; // 采样/秒
 const DURATION_S = 120;
@@ -36,6 +37,13 @@ const [seriesA, seriesB] = synth();
 const diffs = diffSeries(seriesA, seriesB);
 const peakIndex = new PeakIndex(diffs);
 const replayer = new Replayer(N, { sampleRate: SAMPLE_RATE });
+
+// 排练排期：按容差扫描两轴共同达标段，≥200ms 预留灯位，擦边仅预览
+let plan = compliantRuns(seriesA, seriesB, {
+  toleranceDeg: 5,
+  sampleRate: SAMPLE_RATE,
+  minHoldMs: MIN_HOLD_MS,
+});
 
 const $ = (id) => document.getElementById(id);
 const dial = $("dial").getContext("2d");
@@ -124,6 +132,16 @@ function drawTimeline() {
     timeline.fillText(`${v}°`, padL - 4, yOf(v) + 3);
   }
 
+  // 排练单：预留灯位（绿）与擦边预览（橙）
+  for (const [s, e] of plan.reserved) {
+    timeline.fillStyle = "rgba(126, 224, 163, 0.14)";
+    timeline.fillRect(xOf(s / SAMPLE_RATE), 0, xOf(e / SAMPLE_RATE) - xOf(s / SAMPLE_RATE), H);
+  }
+  for (const [s, e] of plan.preview) {
+    timeline.fillStyle = "rgba(240, 163, 94, 0.16)";
+    timeline.fillRect(xOf(s / SAMPLE_RATE), 0, xOf(e / SAMPLE_RATE) - xOf(s / SAMPLE_RATE), H);
+  }
+
   // 差值轨迹（抽稀到像素列）
   timeline.strokeStyle = "#6ea8fe";
   timeline.lineWidth = 1;
@@ -186,9 +204,22 @@ function updateReadouts() {
   $("selection").textContent = selection
     ? `${Math.min(...selection).toFixed(2)}s ~ ${Math.max(...selection).toFixed(2)}s`
     : "拖选时间轴";
+  const fmtRun = ([s, e]) => `${(s / SAMPLE_RATE).toFixed(2)}–${(e / SAMPLE_RATE).toFixed(2)}s`;
+  $("slots").textContent = plan.reserved.length ? plan.reserved.map(fmtRun).join("  ") : "—";
+  $("previews").textContent = plan.preview.length ? plan.preview.map(fmtRun).join("  ") : "—";
 }
 
 // ---------- 交互 ----------
+$("tolerance").addEventListener("input", (e) => {
+  const v = Number(e.target.value);
+  if (!Number.isFinite(v) || v <= 0) return;
+  plan = compliantRuns(seriesA, seriesB, {
+    toleranceDeg: v,
+    sampleRate: SAMPLE_RATE,
+    minHoldMs: MIN_HOLD_MS,
+  });
+});
+
 $("playBtn").addEventListener("click", () => {
   if (replayer.playing) replayer.pause();
   else {

@@ -1,13 +1,15 @@
 {
   "name": "dual-shaft-phase-comparator",
   "version": "1.0.0",
-  "description": "双转轴相位比较仪 — dual-shaft phase comparator with replay dial, directed nearest phase difference and interval peak markers",
+  "description": "双转轴相位比较仪 — dual-shaft phase comparator with replay dial, directed nearest phase difference, interval peak markers and sync-light rehearsal scheduling",
   "type": "module",
   "main": "src/phase.js",
   "scripts": {
     "gen:fixtures": "node scripts/gen-fixtures.js",
+    "gen:clips": "node scripts/gen-clips.js",
     "test": "node --test --test-concurrency=1",
     "bench": "node scripts/bench.js",
+    "bench:plan": "node scripts/plan-bench.js",
     "serve": "node server.js"
   },
   "license": "MIT"

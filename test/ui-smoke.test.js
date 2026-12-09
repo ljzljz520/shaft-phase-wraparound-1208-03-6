@@ -87,4 +87,14 @@ test("UI 冒烟：回放、8× 切换、拖选峰标", async () => {
   assert.match(byId("peak").textContent, /^[+−]\d+\.\d\d° @ \d+\.\d\ds$/);
   assert.match(byId("angleA").textContent, /^\d+\.\d\d°$/);
   assert.match(byId("diff").textContent, /^[+−]\d+\.\d\d°$/);
+
+  // 排练排期：默认容差 5° 有预留灯位；收窄到 0.5° 只剩擦边预览
+  assert.match(byId("slots").textContent, /\d+\.\d\d–\d+\.\d\ds/);
+  byId("tolerance").dispatch("input", { target: { value: "0.5" } });
+  t = frames(2, t);
+  assert.equal(byId("slots").textContent, "—");
+  assert.match(byId("previews").textContent, /\d+\.\d\d–\d+\.\d\ds/);
+  byId("tolerance").dispatch("input", { target: { value: "8" } });
+  t = frames(2, t);
+  assert.match(byId("slots").textContent, /\d+\.\d\d–\d+\.\d\ds/);
 });
